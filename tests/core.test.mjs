@@ -64,6 +64,8 @@ test("number extraction skips dates, years and small counts", () => {
   assert.equal(nums[3].isPct, true);
   const sku = extractNumbers("CAN-14-VAN (14oz) sold 68 units; the 8oz jar sold 163. Stock 140, lead time 21 days, 25.8 days of cover, USD 99,999.00.");
   assert.deepEqual(sku.map((n) => n.value), [68, 163, 140, 21, 25.8, 99999]);
+  // Sizes with a space ("14 oz", "100 ml") are product attributes, not figures.
+  assert.deepEqual(extractNumbers("Cedar & Smoke 3-Wick Candle 14 oz and the 100 ml diffuser: 68 units, 27.6 days of cover.").map((n) => n.value), [68, 27.6]);
 });
 
 test("verification accepts rounded numbers and flags invented ones", () => {

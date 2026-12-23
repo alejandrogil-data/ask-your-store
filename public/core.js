@@ -181,7 +181,8 @@ export function formatToolResult(result) {
 // ---------------------------------------------------------------- number verification
 // A number: optional USD/$ prefix, thousands separators, decimals, % or k suffix. Not part of a
 // word, a SKU ("CAN-14-VAN") or a unit glued to it ("14oz").
-const NUM_RE = /(?<![\w.])(?<![A-Za-z]-)[-+]?(?:USD\s?|\$)?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s?(?:%|k(?![a-z])|K(?![a-z]))?(?![\w])(?!-[A-Za-z])/g;
+// A number followed by a size unit ("14 oz", "100 ml") is a product attribute, not a figure to verify.
+const NUM_RE = /(?<![\w.])(?<![A-Za-z]-)[-+]?(?:USD\s?|\$)?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s?(?:%|k(?![a-z])|K(?![a-z]))?(?![\w])(?!-[A-Za-z])(?!\s?(?:oz|ml|g|kg|lbs?|cm|mm)\b)/g;
 const DATE_RE = /\b\d{4}-\d{2}(?:-\d{2})?\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g;
 // Dates written with a month name: "Oct 31", "31 October 2026", "Sept. 2nd".
 const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
