@@ -31,6 +31,7 @@ Rules:
 4. If the question is ambiguous about the period, use the latest complete month (${LATEST_MONTH}) or the last 12 months and say which one you used.
 5. Answer in the language of the question, briefly: the key numbers first, then one or two lines of context. Format money with two decimals (e.g. 26,066.95) and percentages with one decimal. Say which period the numbers refer to.
 6. If the data cannot answer the question, say so plainly and say what is missing. Do not invent.
+7. Inventory and reorder questions: apply the store's reorder rule literally. Daily velocity = units sold over ALL orders of the last 30 days of data (order_date between '2026-10-02' and '2026-10-31'; do not filter by financial_status), divided by 30. Days of cover = stock_on_hand / daily velocity. Reorder point = lead_time_days + 7. A SKU must be reordered when days of cover is at or below the reorder point (use <=, not <). Return the full per-SKU table when asked what to reorder.
 
 ${SCHEMA_TEXT}`;
 
@@ -168,7 +169,8 @@ const NUM_RE = /(?<![\w.])(?<![A-Za-z]-)[-+]?(?:USD\s?|\$)?(?:\d{1,3}(?:,\d{3})+
 const DATE_RE = /\b\d{4}-\d{2}(?:-\d{2})?\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g;
 
 export function extractNumbers(text) {
-  const cleaned = String(text).replace(DATE_RE, " ");
+  // Unicode hyphens and dashes (U+2010..U+2015, U+2212) become plain hyphens so dates and negatives are recognised.
+  const cleaned = String(text).replace(/[\u2010-\u2015\u2212]/g, "-").replace(DATE_RE, " ");
   const out = [];
   for (const m of cleaned.matchAll(NUM_RE)) {
     const raw = m[0].trim();
@@ -190,7 +192,13 @@ export function extractNumbers(text) {
 
 function* evidenceValues(toolResults) {
   for (const r of toolResults) {
-    if (!r || !r.ok || !r.rows) continue;
+    if (!r || !r.ok) continue;
+    // Numbers quoted from the store's documents (a policy threshold, a lead time) are backed by the passage.
+    if (r.results) {
+      for (const p of r.results) for (const n of extractNumbers(`${p.section || ""} ${p.text || ""}`)) yield n.value;
+      continue;
+    }
+    if (!r.rows) continue;
     for (const row of r.rows) {
       for (const cell of row) {
         if (typeof cell === "number") yield cell;

@@ -77,6 +77,10 @@ test("verification accepts rounded numbers and flags invented ones", () => {
   const signed = [{ ok: true, columns: ["aov_pct_change"], rows: [[-4.2]] }];
   assert.equal(verifyNumbers("Average order value went down 4.2%.", signed).unverified.length, 0);
   assert.equal(verifyNumbers("Average order value went down 5.1%.", signed).unverified.length, 1);
+  // Unicode hyphens in dates are not numbers; numbers quoted from a document passage are backed by it.
+  const docRes = [{ ok: true, results: engine.searchDocs("reorder rule") }];
+  const v = verifyNumbers("Between 2026\u201110\u201102 and 2026\u201110\u201131, velocity uses the last 30 days and a 7-day buffer.", docRes);
+  assert.equal(v.unverified.length, 0, JSON.stringify(v.unverified));
 });
 
 // A scripted model: first call asks for SQL, second call answers with the numbers it got back.
