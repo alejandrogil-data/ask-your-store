@@ -72,6 +72,8 @@ button.ghost:hover { background: var(--user-bg); }
 .msg.bot code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: rgba(127,127,127,.15); padding: 1px 4px; border-radius: 4px; }
 .msg.bot .table-wrap { margin: 4px 0 8px; max-height: 320px; }
 .msg.bot table { font-size: 13px; }
+.msg.bot th, .msg.bot td { white-space: normal; }
+.msg.bot td:first-child { white-space: nowrap; }
 .msg.bot .steps-line { margin-top: 6px; }
 .steps-line { font-size: 12px; color: var(--muted); margin-top: 6px; font-style: normal; }
 

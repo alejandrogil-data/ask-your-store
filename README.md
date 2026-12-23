@@ -4,6 +4,8 @@ Chat with a Shopify store's data. Every answer is backed by a SQL query you can 
 
 **Live demo:** https://ask-your-store.netlify.app (synthetic data of a small candle store, 7,763 orders over 24 months)
 
+![Ask your store: the model answers a reorder question with a table, every number verified against the SQL query shown in the Evidence panel](docs/screenshot.png)
+
 ## What it does
 
 - **Tool calling, not guessing.** The model gets two tools: `run_sql` (read-only SQLite) and `search_docs` (the store's policies, catalog and metric definitions). It has to query for every number; the system prompt forbids arithmetic "in its head".
