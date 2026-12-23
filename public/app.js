@@ -2,7 +2,7 @@ import { createEngine, ask, gunzip, TOOLS } from "./core.js";
 
 const SQLJS_DIR = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/";
 const PRESETS = {
-  groq: { base: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+  groq: { base: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b" },
   gemini: { base: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
   custom: { base: "", model: "" },
 };

@@ -3,13 +3,13 @@
 // Configuration (Netlify environment variables):
 //   LLM_API_KEY      required
 //   LLM_BASE_URL     default https://api.groq.com/openai/v1
-//   LLM_MODEL        default llama-3.3-70b-versatile
+//   LLM_MODEL        default openai/gpt-oss-120b (Groq; llama-3.3-70b-versatile was retired from the free tier in Dec 2026)
 //   DAILY_LIMIT      default 300 model calls per day for the whole site (0 = no limit)
 //   ALLOWED_ORIGIN   optional; if set, requests from other origins are refused
 import { TOOLS, SYSTEM_PROMPT } from "../../public/core.js";
 
 const BASE_URL = (process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/$/, "");
-const MODEL = process.env.LLM_MODEL || "llama-3.3-70b-versatile";
+const MODEL = process.env.LLM_MODEL || "openai/gpt-oss-120b";
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT ?? 300);
 const MAX_MESSAGES = 40;
 const MAX_CHARS = 60000;

@@ -55,7 +55,7 @@ tests/               node --test suite with a scripted model (no API key needed)
 ## Deploy for free in 10 minutes
 
 1. Create a free API key at one provider:
-   - **Groq:** console.groq.com → API Keys. No card. Default model `llama-3.3-70b-versatile`.
+   - **Groq:** console.groq.com → API Keys. No card. Default model `openai/gpt-oss-120b` (tool calling, ~1,000 free requests/day).
    - **Google Gemini:** aistudio.google.com → Get API key. Set `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai` and `LLM_MODEL=gemini-2.5-flash`.
    Free tiers change often; both were enough for a demo at the time of writing (a few hundred calls a day).
 2. Push this repository to GitHub and in Netlify choose **Add new project → Import an existing project → GitHub**. Build command: leave empty. Publish directory: `public`. Netlify picks up `netlify.toml` and the function.

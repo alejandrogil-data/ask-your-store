@@ -73,6 +73,10 @@ test("verification accepts rounded numbers and flags invented ones", () => {
   const bad = verifyNumbers("October 2026: 453 orders and net revenue of USD 31,000.00.", results);
   assert.equal(bad.unverified.length, 1);
   assert.equal(bad.unverified[0].value, 31000);
+  // A change reported as "down 4.2%" is backed by a -4.2 in the results (sign-insensitive).
+  const signed = [{ ok: true, columns: ["aov_pct_change"], rows: [[-4.2]] }];
+  assert.equal(verifyNumbers("Average order value went down 4.2%.", signed).unverified.length, 0);
+  assert.equal(verifyNumbers("Average order value went down 5.1%.", signed).unverified.length, 1);
 });
 
 // A scripted model: first call asks for SQL, second call answers with the numbers it got back.

@@ -202,12 +202,14 @@ function* evidenceValues(toolResults) {
 
 function matches(answerNum, evidence) {
   const { value, decimals, isPct } = answerNum;
-  const candidates = [evidence];
-  if (isPct) candidates.push(evidence * 100);
+  // Sign-insensitive: "down 4.2%" is backed by a -4.2 in the results, and "-$120" by 120.
+  const candidates = [Math.abs(evidence)];
+  if (isPct) candidates.push(Math.abs(evidence) * 100);
+  const target = Math.abs(value);
   for (const c of candidates) {
     // Same number once rounded to the precision the answer shows (plus a tiny tolerance for 0.5 rounding ties).
     const f = Math.pow(10, Math.max(-6, Math.min(decimals, 6)));
-    if (Math.abs(Math.round(c * f) / f - value) <= 0.5 / f + 1e-9) return true;
+    if (Math.abs(Math.round(c * f) / f - target) <= 0.5 / f + 1e-9) return true;
   }
   return false;
 }
