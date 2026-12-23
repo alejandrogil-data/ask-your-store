@@ -19,6 +19,7 @@ items(order_id, order_date, month, channel, customer_id, customer_type, financia
 monthly_summary(month, orders, gross_sales, refunds, net_revenue, avg_order_value, returning_orders, new_customers)
 product_margin(sku, product, category, month, units, revenue, cost, gross_profit)
 channel_monthly(month, channel, orders, net_revenue, new_customers, ad_spend)
+monthly_pnl(month, orders, net_revenue, cogs, gross_profit, ad_spend, fixed_costs, net_profit)   -- the monthly P&L; cogs counts paid orders only
 Month of an order: substr(order_date, 1, 7). Channels: Meta Ads, Google Ads, TikTok Ads (from 2026-03), Email, Organic Search, Direct, Referral.
 Money is USD. Data covers ${DATA_START} to ${DATA_END}; the latest complete month is ${LATEST_MONTH}.`;
 
@@ -32,6 +33,7 @@ Rules:
 5. Answer in the language of the question, briefly: the key numbers first, then one or two lines of context. Format money with two decimals (e.g. 26,066.95) and percentages with one decimal. Say which period the numbers refer to.
 6. If the data cannot answer the question, say so plainly and say what is missing. Do not invent.
 7. Inventory and reorder questions: apply the store's reorder rule literally. Daily velocity = units sold over ALL orders of the last 30 days of data (order_date between '2026-10-02' and '2026-10-31'; do not filter by financial_status), divided by 30. Days of cover = stock_on_hand / daily velocity. Reorder point = lead_time_days + 7. A SKU must be reordered when days of cover is at or below the reorder point (use <=, not <). Return the full per-SKU table when asked what to reorder.
+8. Profit questions: use the monthly_pnl view. Net profit = net revenue - cost of goods sold - ad spend - fixed costs (monthly_expenses); gross profit = net revenue - cost of goods sold. Never call "revenue minus ads and fixed costs" a net profit: the cost of goods is always part of it.
 
 ${SCHEMA_TEXT}`;
 
@@ -113,8 +115,22 @@ export function searchIndex(idx, query, k = 4) {
 }
 
 // ---------------------------------------------------------------- engine
+export const EXTRA_VIEWS = `CREATE VIEW IF NOT EXISTS monthly_pnl AS
+SELECT ms.month, ms.orders, ms.net_revenue,
+       COALESCE(c.cogs, 0) AS cogs,
+       ROUND(ms.net_revenue - COALESCE(c.cogs, 0), 2) AS gross_profit,
+       COALESCE(a.ad_spend, 0) AS ad_spend,
+       COALESCE(f.fixed_costs, 0) AS fixed_costs,
+       ROUND(ms.net_revenue - COALESCE(c.cogs, 0) - COALESCE(a.ad_spend, 0) - COALESCE(f.fixed_costs, 0), 2) AS net_profit
+FROM monthly_summary ms
+LEFT JOIN (SELECT month, ROUND(SUM(cost), 2) AS cogs FROM items WHERE financial_status = 'paid' GROUP BY month) c ON c.month = ms.month
+LEFT JOIN (SELECT substr(date, 1, 7) AS month, ROUND(SUM(spend), 2) AS ad_spend FROM ad_spend GROUP BY 1) a ON a.month = ms.month
+LEFT JOIN (SELECT month, ROUND(SUM(amount), 2) AS fixed_costs FROM monthly_expenses GROUP BY month) f ON f.month = ms.month`;
+
 export function createEngine({ SQL, dbBytes, docs }) {
   const db = new SQL.Database(dbBytes);
+  // Views added after the database was built live here, so an older store.sqlite still has them.
+  try { db.run(EXTRA_VIEWS); } catch (e) { /* already present or unsupported: the base views still work */ }
   const idx = buildIndex(docs || []);
 
   function runSql(sql) {

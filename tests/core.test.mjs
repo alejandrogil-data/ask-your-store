@@ -144,6 +144,16 @@ test("tool results are compact text for the model", () => {
   for (const c of codes) assert.match(d, new RegExp(c));
 });
 
+test("monthly_pnl view: net profit subtracts cost of goods, ads and fixed costs", () => {
+  const r = engine.runSql("SELECT net_revenue, cogs, ad_spend, fixed_costs, net_profit FROM monthly_pnl WHERE month = '2026-10'");
+  assert.equal(r.ok, true, r.error);
+  const [net_revenue, cogs, ad_spend, fixed_costs, net_profit] = r.rows[0];
+  assert.equal(net_revenue, 26066.95);
+  assert.ok(cogs > 7000 && cogs < 9000, String(cogs));
+  assert.equal(Math.round((net_revenue - cogs - ad_spend - fixed_costs) * 100) / 100, net_profit);
+  assert.equal(net_profit, 8741.8);
+});
+
 test("the planted findings are reachable with simple SQL", () => {
   const roas = engine.runSql(`SELECT channel, ROUND(SUM(net_revenue) / SUM(ad_spend), 2) AS roas FROM channel_monthly
     WHERE month >= '2026-03' AND ad_spend IS NOT NULL GROUP BY channel ORDER BY roas`);

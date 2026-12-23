@@ -57,7 +57,7 @@
   "id": "metrics-and-data#9",
   "doc": "Metric definitions and data dictionary",
   "section": "Net profit",
-  "text": "Monthly net profit = net revenue minus cost of goods sold minus ad spend minus monthly_expenses for the month. monthly_expenses holds the fixed costs: Shopify plan, Shopify apps, email platform, payment processing fees, packaging, warehouse and salaries."
+  "text": "Monthly net profit = net revenue minus cost of goods sold minus ad spend minus monthly_expenses for the month. The monthly_pnl view has it ready: month, orders, net_revenue, cogs, gross_profit, ad_spend, fixed_costs, net_profit. Cost of goods sold counts paid orders only (refunded orders are assumed returned to stock), the same rule the monthly report uses. monthly_expenses holds the fixed costs: Shopify plan, Shopify apps, email platform, payment processing fees, packaging, warehouse and salaries. Revenue minus ads and fixed costs without the cost of goods is not a net profit."
  },
  {
   "id": "metrics-and-data#10",

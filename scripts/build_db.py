@@ -178,6 +178,19 @@ def build_db():
                  WHERE substr(a.date, 1, 7) = substr(o.order_date, 1, 7) AND a.channel = o.channel) AS ad_spend
         FROM orders o GROUP BY 1, 2"""
     )
+    con.execute(
+        """CREATE VIEW monthly_pnl AS
+SELECT ms.month, ms.orders, ms.net_revenue,
+       COALESCE(c.cogs, 0) AS cogs,
+       ROUND(ms.net_revenue - COALESCE(c.cogs, 0), 2) AS gross_profit,
+       COALESCE(a.ad_spend, 0) AS ad_spend,
+       COALESCE(f.fixed_costs, 0) AS fixed_costs,
+       ROUND(ms.net_revenue - COALESCE(c.cogs, 0) - COALESCE(a.ad_spend, 0) - COALESCE(f.fixed_costs, 0), 2) AS net_profit
+FROM monthly_summary ms
+LEFT JOIN (SELECT month, ROUND(SUM(cost), 2) AS cogs FROM items WHERE financial_status = 'paid' GROUP BY month) c ON c.month = ms.month
+LEFT JOIN (SELECT substr(date, 1, 7) AS month, ROUND(SUM(spend), 2) AS ad_spend FROM ad_spend GROUP BY 1) a ON a.month = ms.month
+LEFT JOIN (SELECT month, ROUND(SUM(amount), 2) AS fixed_costs FROM monthly_expenses GROUP BY month) f ON f.month = ms.month"""
+    )
     con.commit()
     con.execute("VACUUM")
     con.close()

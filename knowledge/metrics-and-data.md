@@ -28,7 +28,7 @@ customer_type is 'New' on a customer's first order and 'Returning' afterwards. R
 Daily velocity = units sold in the last 30 days of data (order_date from 2026-10-02 to 2026-10-31, counting every order whatever its financial_status: refunded units still left the warehouse) divided by 30. Days of cover = stock_on_hand divided by daily velocity. Reorder point = lead_time_days + 7 (a one-week safety buffer). Reorder now when days of cover is at or below the reorder point. Suggested order quantity = daily velocity multiplied by (lead_time_days + 30) minus stock_on_hand, rounded up, never below zero. Overstock = more than 180 days of cover.
 
 ## Net profit
-Monthly net profit = net revenue minus cost of goods sold minus ad spend minus monthly_expenses for the month. monthly_expenses holds the fixed costs: Shopify plan, Shopify apps, email platform, payment processing fees, packaging, warehouse and salaries.
+Monthly net profit = net revenue minus cost of goods sold minus ad spend minus monthly_expenses for the month. The monthly_pnl view has it ready: month, orders, net_revenue, cogs, gross_profit, ad_spend, fixed_costs, net_profit. Cost of goods sold counts paid orders only (refunded orders are assumed returned to stock), the same rule the monthly report uses. monthly_expenses holds the fixed costs: Shopify plan, Shopify apps, email platform, payment processing fees, packaging, warehouse and salaries. Revenue minus ads and fixed costs without the cost of goods is not a net profit.
 
 ## Seasonality
 November and December sell roughly twice the monthly average because of gifting; January and February are the slowest months. Compare a month with the same month of the previous year (year over year), not with the month before.
