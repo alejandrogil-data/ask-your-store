@@ -25,7 +25,7 @@ Ad spend exists only for the paid channels: Meta Ads, Google Ads and TikTok Ads 
 customer_type is 'New' on a customer's first order and 'Returning' afterwards. Repeat rate (orders) = returning orders divided by all orders. A customer's lifetime value = sum of total minus refunded_amount of all their orders. Cohort month = month of a customer's first order.
 
 ## Inventory: days of cover and reorder point
-Daily velocity = units sold in the last 30 days of data (order_date from 2026-10-02 to 2026-10-31) divided by 30. Days of cover = stock_on_hand divided by daily velocity. Reorder now when days of cover is less than lead_time_days + 7. Suggested order quantity = daily velocity multiplied by (lead_time_days + 30) minus stock_on_hand, rounded up, never below zero. Overstock = more than 180 days of cover.
+Daily velocity = units sold in the last 30 days of data (order_date from 2026-10-02 to 2026-10-31, counting every order whatever its financial_status: refunded units still left the warehouse) divided by 30. Days of cover = stock_on_hand divided by daily velocity. Reorder point = lead_time_days + 7 (a one-week safety buffer). Reorder now when days of cover is at or below the reorder point. Suggested order quantity = daily velocity multiplied by (lead_time_days + 30) minus stock_on_hand, rounded up, never below zero. Overstock = more than 180 days of cover.
 
 ## Net profit
 Monthly net profit = net revenue minus cost of goods sold minus ad spend minus monthly_expenses for the month. monthly_expenses holds the fixed costs: Shopify plan, Shopify apps, email platform, payment processing fees, packaging, warehouse and salaries.

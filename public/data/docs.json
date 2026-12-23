@@ -51,7 +51,7 @@
   "id": "metrics-and-data#8",
   "doc": "Metric definitions and data dictionary",
   "section": "Inventory: days of cover and reorder point",
-  "text": "Daily velocity = units sold in the last 30 days of data (order_date from 2026-10-02 to 2026-10-31) divided by 30. Days of cover = stock_on_hand divided by daily velocity. Reorder now when days of cover is less than lead_time_days + 7. Suggested order quantity = daily velocity multiplied by (lead_time_days + 30) minus stock_on_hand, rounded up, never below zero. Overstock = more than 180 days of cover."
+  "text": "Daily velocity = units sold in the last 30 days of data (order_date from 2026-10-02 to 2026-10-31, counting every order whatever its financial_status: refunded units still left the warehouse) divided by 30. Days of cover = stock_on_hand divided by daily velocity. Reorder point = lead_time_days + 7 (a one-week safety buffer). Reorder now when days of cover is at or below the reorder point. Suggested order quantity = daily velocity multiplied by (lead_time_days + 30) minus stock_on_hand, rounded up, never below zero. Overstock = more than 180 days of cover."
  },
  {
   "id": "metrics-and-data#9",
@@ -171,7 +171,7 @@
   "id": "store-policies#4",
   "doc": "Ember & Oak Candle Co. — store policies",
   "section": "Inventory and reordering",
-  "text": "Candles are poured in-house and need a 21-day lead time for 8oz candles and 28 days for the 14oz three-wick candles. Diffusers come from an outside supplier with a 30-day lead time. Accessories are imported with 45 to 60 days of lead time. The reorder rule used by the owner: reorder when days of cover (stock on hand divided by average daily units sold in the last 30 days) is below the lead time plus a 7-day safety buffer."
+  "text": "Candles are poured in-house and need a 21-day lead time for 8oz candles and 28 days for the 14oz three-wick candles. Diffusers come from an outside supplier with a 30-day lead time. Accessories are imported with 45 to 60 days of lead time. The reorder rule used by the owner: reorder when days of cover (stock on hand divided by average daily units sold in the last 30 days, all orders counted) is at or below the lead time plus a 7-day safety buffer."
  },
  {
   "id": "store-policies#5",
