@@ -125,6 +125,39 @@ function addMsg(role, html, cls = "") {
   return div;
 }
 
+// Minimal markdown for model answers: bold, inline code, bullet lists and pipe tables. Input is already escaped.
+function markdownToHtml(html) {
+  html = html.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  const lines = html.split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+      out.push(`<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*]\s+/, "")); i++; }
+      out.push(`<ul>${items.map((it) => `<li>${it}</li>`).join("")}</ul>`);
+      continue;
+    }
+    if (/^\s*#{1,6}\s+/.test(line)) { out.push(`<p><b>${line.replace(/^\s*#{1,6}\s+/, "")}</b></p>`); i++; continue; }
+    if (line.trim() === "") { i++; continue; }
+    const para = [line];
+    i++;
+    while (i < lines.length && lines[i].trim() !== "" && !/^\s*([-*]\s+|\||#{1,6}\s+)/.test(lines[i])) { para.push(lines[i]); i++; }
+    out.push(`<p>${para.join("<br>")}</p>`);
+  }
+  return out.join("");
+}
+
 function renderAnswer(div, answer, verification, steps) {
   let html = esc(answer);
   for (const n of verification.unverified) {
@@ -139,7 +172,7 @@ function renderAnswer(div, answer, verification, steps) {
   const docSteps = steps.filter((s) => s.name === "search_docs").length;
   const line = steps.length ? `<div class="steps-line">${sqlSteps} quer${sqlSteps === 1 ? "y" : "ies"}${docSteps ? `, ${docSteps} document lookup${docSteps > 1 ? "s" : ""}` : ""} — see Evidence</div>` : "";
   div.className = "msg bot";
-  div.innerHTML = `${html}${badge ? "<br>" + badge : ""}${line}`;
+  div.innerHTML = `${markdownToHtml(html)}${badge ? "<br>" + badge : ""}${line}`;
   els.chat.scrollTop = els.chat.scrollHeight;
 }
 

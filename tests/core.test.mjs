@@ -81,6 +81,8 @@ test("verification accepts rounded numbers and flags invented ones", () => {
   const docRes = [{ ok: true, results: engine.searchDocs("reorder rule") }];
   const v = verifyNumbers("Between 2026\u201110\u201102 and 2026\u201110\u201131, velocity uses the last 30 days and a 7-day buffer.", docRes);
   assert.equal(v.unverified.length, 0, JSON.stringify(v.unverified));
+  // Dates written with month names are not numbers either.
+  assert.deepEqual(extractNumbers("Sales from Oct 2 to Oct 31, 2026 and 31 October: 453 orders.").map((n) => n.value), [453]);
 });
 
 // A scripted model: first call asks for SQL, second call answers with the numbers it got back.

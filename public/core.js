@@ -167,10 +167,13 @@ export function formatToolResult(result) {
 // word, a SKU ("CAN-14-VAN") or a unit glued to it ("14oz").
 const NUM_RE = /(?<![\w.])(?<![A-Za-z]-)[-+]?(?:USD\s?|\$)?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s?(?:%|k(?![a-z])|K(?![a-z]))?(?![\w])(?!-[A-Za-z])/g;
 const DATE_RE = /\b\d{4}-\d{2}(?:-\d{2})?\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g;
+// Dates written with a month name: "Oct 31", "31 October 2026", "Sept. 2nd".
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+const WORD_DATE_RE = new RegExp(`\\b${MONTH}\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}\\b(?:,?\\s+\\d{4})?`, "gi");
 
 export function extractNumbers(text) {
   // Unicode hyphens and dashes (U+2010..U+2015, U+2212) become plain hyphens so dates and negatives are recognised.
-  const cleaned = String(text).replace(/[\u2010-\u2015\u2212]/g, "-").replace(DATE_RE, " ");
+  const cleaned = String(text).replace(/[\u2010-\u2015\u2212]/g, "-").replace(DATE_RE, " ").replace(WORD_DATE_RE, " ");
   const out = [];
   for (const m of cleaned.matchAll(NUM_RE)) {
     const raw = m[0].trim();
