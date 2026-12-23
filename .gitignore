@@ -1,0 +1,9 @@
+node_modules/
+.netlify/
+__pycache__/
+*.pyc
+.DS_Store
+# derived from public/data/store.sqlite.gz (scripts/make_fallback.mjs, scripts/export_csv.py)
+public/data/store.sqlite
+public/data/store.json
+examples/exports/*.csv

@@ -1,0 +1,182 @@
+[
+ {
+  "id": "metrics-and-data#0",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Tables available",
+  "text": "orders: one row per order (order_id, order_date, order_hour, customer_id, customer_type, channel, financial_status, fulfillment_status, subtotal, discount_code, discount_amount, shipping, taxes, total, refunded_amount, payment_method, shipping_province, shipping_country). Shopify order #1001 is order_id 1001; customer C00007 is customer_id 7. order_items: one row per line item (order_id, sku, quantity, unit_price, line_discount, line_total). products: one row per SKU (sku, product, category, price, unit_cost, stock_on_hand, lead_time_days). ad_spend: one row per day and paid channel (date, channel, spend, impressions, clicks). monthly_expenses: one row per month and cost category (month, category, amount). Views: items (line items joined with their order and product, with month, cost and gross_profit), monthly_summary, product_margin (by sku and month), channel_monthly (by month and channel, with ad spend). The month of an order is substr(order_date, 1, 7)."
+ },
+ {
+  "id": "metrics-and-data#1",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Period covered",
+  "text": "The data covers 1 November 2024 to 31 October 2026: 24 full months. The most recent complete month is October 2026 (month = '2026-10'). Months are stored as text 'YYYY-MM'; dates as 'YYYY-MM-DD'."
+ },
+ {
+  "id": "metrics-and-data#2",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Gross sales, net revenue and refunds",
+  "text": "Gross sales = sum of orders.total (product subtotal after discounts, plus shipping and taxes). Refunds = sum of orders.refunded_amount. Net revenue = gross sales minus refunds. An order counts in the month of its created_at date, and a refund counts in the month of the original order (the export does not record the refund date)."
+ },
+ {
+  "id": "metrics-and-data#3",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Average order value (AOV)",
+  "text": "AOV = sum of orders.total divided by the number of orders in the period. Refunded orders are included."
+ },
+ {
+  "id": "metrics-and-data#4",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Units, revenue and gross profit by product",
+  "text": "Units = sum of quantity in the items view. Product revenue = sum of line_total (after line discounts, before shipping and taxes). Cost of goods = quantity multiplied by products.unit_cost (the cost column of the items view). Gross profit = product revenue minus cost of goods (gross_profit in the items view). Gross margin % = gross profit divided by product revenue."
+ },
+ {
+  "id": "metrics-and-data#5",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Return rate and refund rate",
+  "text": "Refund rate (orders) = orders with financial_status = 'refunded' divided by all orders. Refund rate (money) = refunds divided by gross sales. To see the refund rate of a product, count the orders containing that SKU whose financial_status is 'refunded' and divide by all orders containing that SKU."
+ },
+ {
+  "id": "metrics-and-data#6",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Marketing: ROAS and CAC",
+  "text": "Ad spend exists only for the paid channels: Meta Ads, Google Ads and TikTok Ads (TikTok started in March 2026). ROAS (return on ad spend) = net revenue attributed to the channel divided by the channel's ad spend in the same period. CAC (customer acquisition cost) = ad spend divided by the number of new customers (orders with customer_type = 'New') that the channel brought in the period. Email, Organic Search, Direct and Referral have no ad spend; their ROAS and CAC are not defined."
+ },
+ {
+  "id": "metrics-and-data#7",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Customers: new, returning and repeat rate",
+  "text": "customer_type is 'New' on a customer's first order and 'Returning' afterwards. Repeat rate (orders) = returning orders divided by all orders. A customer's lifetime value = sum of total minus refunded_amount of all their orders. Cohort month = month of a customer's first order."
+ },
+ {
+  "id": "metrics-and-data#8",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Inventory: days of cover and reorder point",
+  "text": "Daily velocity = units sold in the last 30 days of data (order_date from 2026-10-02 to 2026-10-31) divided by 30. Days of cover = stock_on_hand divided by daily velocity. Reorder now when days of cover is less than lead_time_days + 7. Suggested order quantity = daily velocity multiplied by (lead_time_days + 30) minus stock_on_hand, rounded up, never below zero. Overstock = more than 180 days of cover."
+ },
+ {
+  "id": "metrics-and-data#9",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Net profit",
+  "text": "Monthly net profit = net revenue minus cost of goods sold minus ad spend minus monthly_expenses for the month. monthly_expenses holds the fixed costs: Shopify plan, Shopify apps, email platform, payment processing fees, packaging, warehouse and salaries."
+ },
+ {
+  "id": "metrics-and-data#10",
+  "doc": "Metric definitions and data dictionary",
+  "section": "Seasonality",
+  "text": "November and December sell roughly twice the monthly average because of gifting; January and February are the slowest months. Compare a month with the same month of the previous year (year over year), not with the month before."
+ },
+ {
+  "id": "product-catalog#0",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Vanilla Bourbon Soy Candle 8oz (CAN-8-VAN)",
+  "text": "Best seller. Warm vanilla with a hint of oak and bourbon; 8oz soy wax in an amber glass jar, about 45 hours of burn time. Price USD 28, unit cost USD 7.20. Poured in-house, lead time 21 days."
+ },
+ {
+  "id": "product-catalog#1",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Cedar & Smoke Soy Candle 8oz (CAN-8-CED)",
+  "text": "Cedarwood, smoke and a touch of leather. Same 8oz amber jar, 45 hours of burn time. Price USD 28, unit cost USD 7.50. Lead time 21 days."
+ },
+ {
+  "id": "product-catalog#2",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Lavender Fields Soy Candle 8oz (CAN-8-LAV)",
+  "text": "Lavender and chamomile, the calmest scent in the range. 8oz, 45 hours. Price USD 28, unit cost USD 7.40. Lead time 21 days."
+ },
+ {
+  "id": "product-catalog#3",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Citrus Grove Soy Candle 8oz (CAN-8-CIT)",
+  "text": "Grapefruit, orange peel and basil; the summer scent. 8oz, 45 hours. Price USD 28, unit cost USD 7.30. Lead time 21 days."
+ },
+ {
+  "id": "product-catalog#4",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Vanilla Bourbon 3-Wick Candle 14oz (CAN-14-VAN)",
+  "text": "The best seller in a large three-wick format, about 80 hours of burn time. Price USD 48, unit cost USD 13.50. Lead time 28 days."
+ },
+ {
+  "id": "product-catalog#5",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Cedar & Smoke 3-Wick Candle 14oz (CAN-14-CED)",
+  "text": "Three-wick 14oz version of Cedar & Smoke. Price USD 48, unit cost USD 14.00. Lead time 28 days."
+ },
+ {
+  "id": "product-catalog#6",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Sea Salt Reed Diffuser (DIF-SEA)",
+  "text": "100 ml diffuser with eight black reeds; lasts about 3 months. Price USD 34, unit cost USD 11.00. Outside supplier, lead time 30 days."
+ },
+ {
+  "id": "product-catalog#7",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Black Fig Reed Diffuser (DIF-FIG)",
+  "text": "Fig, blackcurrant and cedar. 100 ml, about 3 months. Price USD 34, unit cost USD 11.50. Lead time 30 days."
+ },
+ {
+  "id": "product-catalog#8",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Discovery Set (4 Mini Candles) (SET-DISC)",
+  "text": "Four 2oz mini candles, one of each 8oz scent, in a gift box. The entry product for gifting and the one with the highest refund rate (minis arrive broken more often). Price USD 36, unit cost USD 19.00 (the box and four jars make it the lowest-margin product). Lead time 21 days."
+ },
+ {
+  "id": "product-catalog#9",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Gift Duo (Candle + Diffuser) (SET-DUO)",
+  "text": "One 8oz candle plus one reed diffuser in a gift box. Price USD 58, unit cost USD 18.50. Lead time 28 days."
+ },
+ {
+  "id": "product-catalog#10",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Wick Trimmer (ACC-TRIM)",
+  "text": "Matte black steel wick trimmer. Price USD 14, unit cost USD 4.00. Imported, lead time 45 days."
+ },
+ {
+  "id": "product-catalog#11",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Matches Jar (ACC-MATCH)",
+  "text": "Glass jar with 120 long matches and a striker on the lid. Price USD 9, unit cost USD 2.50. Lead time 45 days."
+ },
+ {
+  "id": "product-catalog#12",
+  "doc": "Ember & Oak Candle Co. — product catalog",
+  "section": "Ceramic Candle Warmer (ACC-WARM)",
+  "text": "Electric warmer that melts a candle from the top without a flame. Price USD 42, unit cost USD 21.00. Imported, lead time 60 days. Slow seller with a large stock position."
+ },
+ {
+  "id": "store-policies#0",
+  "doc": "Ember & Oak Candle Co. — store policies",
+  "section": "About the store",
+  "text": "Ember & Oak Candle Co. is a small direct-to-consumer brand selling soy candles, reed diffusers, gift sets and candle accessories through a Shopify store. It ships from a single warehouse in the United States and sells only in USD. The catalog has 13 SKUs in four categories: Candles, Diffusers, Gift Sets and Accessories."
+ },
+ {
+  "id": "store-policies#1",
+  "doc": "Ember & Oak Candle Co. — store policies",
+  "section": "Shipping policy",
+  "text": "Orders ship within 2 business days from the warehouse. Standard shipping costs USD 6.95 and is free on orders of USD 60 or more. Shipping goes by USPS or UPS Ground; delivery usually takes 3 to 6 business days inside the United States and 5 to 10 business days to Canada, the only other country the store ships to."
+ },
+ {
+  "id": "store-policies#2",
+  "doc": "Ember & Oak Candle Co. — store policies",
+  "section": "Returns and refunds",
+  "text": "Customers can return unused products within 30 days of delivery for a full refund of the product price; shipping charges are not refunded. Candles that arrive broken are replaced or refunded in full, including shipping, when the customer sends a photo within 7 days of delivery. Gift sets must be returned complete. Refunds are issued to the original payment method and appear in the orders export as a refunded amount; an order that is refunded has the financial status \"refunded\" (in this demo every refund is a full refund of the order total)."
+ },
+ {
+  "id": "store-policies#3",
+  "doc": "Ember & Oak Candle Co. — store policies",
+  "section": "Discount codes",
+  "text": "WELCOME10 gives 10% off the first order of a new customer. SET20 gives 20% off gift sets and runs in gifting season. BFCM25 is the Black Friday / Cyber Monday code, 25% off everything, valid only during that weekend. Discount codes apply to the product subtotal only, never to shipping. The discount amount of an order is stored in the discount_amount column and is already subtracted from the order subtotal."
+ },
+ {
+  "id": "store-policies#4",
+  "doc": "Ember & Oak Candle Co. — store policies",
+  "section": "Inventory and reordering",
+  "text": "Candles are poured in-house and need a 21-day lead time for 8oz candles and 28 days for the 14oz three-wick candles. Diffusers come from an outside supplier with a 30-day lead time. Accessories are imported with 45 to 60 days of lead time. The reorder rule used by the owner: reorder when days of cover (stock on hand divided by average daily units sold in the last 30 days) is below the lead time plus a 7-day safety buffer."
+ },
+ {
+  "id": "store-policies#5",
+  "doc": "Ember & Oak Candle Co. — store policies",
+  "section": "Customer accounts",
+  "text": "A customer is \"New\" on their first order and \"Returning\" on every order after that. Customer IDs look like C00007 and are anonymous in this demo: there are no names or email addresses in the database."
+ }
+]

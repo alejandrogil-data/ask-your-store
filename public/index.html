@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask your store — Ember &amp; Oak Candle Co. (demo)</title>
+<meta name="description" content="Chat with a Shopify store's data: every answer is backed by a SQL query you can see, and every number is checked against the query results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d97b2b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="flame" aria-hidden="true"></span>
+    <div>
+      <h1>Ask your store</h1>
+      <p>Ember &amp; Oak Candle Co. · Shopify exports, Nov 2024 – Oct 2026 · demo data</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span id="status" class="status loading">Loading database…</span>
+    <button id="settings-btn" class="ghost" type="button" title="Use your own model key">Settings</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="chat-col">
+    <div id="suggestions" class="suggestions" aria-label="Example questions"></div>
+    <div id="chat" class="chat" aria-live="polite"></div>
+    <form id="ask-form" class="ask">
+      <input id="question" type="text" autocomplete="off" placeholder="Ask about sales, products, customers, ads or stock…" disabled>
+      <button id="ask-btn" type="submit" disabled>Ask</button>
+    </form>
+    <p class="hint">Numbers are only accepted when they appear in a query result. Anything the model cannot back with data is flagged.</p>
+  </section>
+
+  <aside class="evidence-col">
+    <div class="evidence-head">
+      <h2>Evidence</h2>
+      <span id="evidence-sub" class="muted">Queries and passages behind the latest answer</span>
+    </div>
+    <div id="evidence" class="evidence">
+      <p class="muted empty">Ask a question to see the SQL and the rows it returned.</p>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>Built by <a href="https://www.upwork.com/freelancers/~01a4870779419df608" rel="noopener">Alejandro Gil</a>, data analyst (Buenos Aires).</span>
+  <span>Synthetic store data, 13 SKUs, 7,763 orders. Source code on <a href="https://github.com/alejandrogil-data/ask-your-store" rel="noopener">GitHub</a>.</span>
+</footer>
+
+<dialog id="settings">
+  <form method="dialog" class="settings-form">
+    <h3>Model settings</h3>
+    <p class="muted">By default the demo uses a shared key with a daily limit. You can use your own free key instead: calls then go straight from your browser to the provider and the key is stored only in this browser.</p>
+    <label>Provider
+      <select id="s-provider">
+        <option value="server">Shared demo key (default)</option>
+        <option value="groq">Groq (free tier)</option>
+        <option value="gemini">Google Gemini (free tier)</option>
+        <option value="custom">Custom OpenAI-compatible endpoint</option>
+      </select>
+    </label>
+    <label id="s-base-wrap" hidden>Base URL <input id="s-base" type="url" placeholder="https://api.example.com/v1"></label>
+    <label id="s-model-wrap" hidden>Model <input id="s-model" type="text" placeholder="model id"></label>
+    <label id="s-key-wrap" hidden>API key <input id="s-key" type="password" autocomplete="off" placeholder="paste your key"></label>
+    <div class="row">
+      <button type="button" id="s-clear" class="ghost">Forget key</button>
+      <span class="grow"></span>
+      <button type="button" id="s-cancel" class="ghost">Cancel</button>
+      <button type="submit" id="s-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js" crossorigin="anonymous"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
