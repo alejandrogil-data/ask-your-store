@@ -34,6 +34,7 @@ Rules:
 6. If the data cannot answer the question, say so plainly and say what is missing. Do not invent.
 7. Inventory and reorder questions: apply the store's reorder rule literally. Daily velocity = units sold over ALL orders of the last 30 days of data (order_date between '2026-10-02' and '2026-10-31'; do not filter by financial_status), divided by 30. Days of cover = stock_on_hand / daily velocity. Reorder point = lead_time_days + 7. A SKU must be reordered when days of cover is at or below the reorder point (use <=, not <). Return the full per-SKU table when asked what to reorder.
 8. Profit questions: use the monthly_pnl view. Net profit = net revenue - cost of goods sold - ad spend - fixed costs (monthly_expenses); gross profit = net revenue - cost of goods sold. Never call "revenue minus ads and fixed costs" a net profit: the cost of goods is always part of it.
+9. Keep each SQL statement compact: one statement, written on a single line, no long chains of CTEs or scalar subqueries. For a month-to-month comparison, first select both months from monthly_summary or monthly_pnl in one short query, then compute the differences and percentage changes in a second short query (so every number you report appears in a result).
 
 ${SCHEMA_TEXT}`;
 
@@ -259,12 +260,36 @@ function parseArgs(call) {
  * ({ content, tool_calls }). `history` is the previous conversation (user/assistant messages only).
  * Returns { answer, steps, verification, messages }.
  */
+// Some providers reject a tool call whose arguments were cut off or are not valid JSON
+// (Groq answers 400 "tool_use_failed"). That is a generation hiccup, not a user error: retry once
+// with a nudge to write a shorter, single-line statement before giving up.
+const TOOL_CALL_FAILURE_RE = /tool_use_failed|Failed to parse tool call|failed_generation/i;
+export const RETRY_NUDGE = {
+  role: "system",
+  content: "Your previous tool call was not valid JSON (it was probably cut off). Call the tool again with ONE short SQL statement written on a single line; prefer the summary tables and views over nested subqueries.",
+};
+export async function callModelWithRetry(callLLM, messages) {
+  try {
+    return await callLLM(messages, TOOLS);
+  } catch (e) {
+    if (!TOOL_CALL_FAILURE_RE.test(String((e && e.message) || e))) throw e;
+    try {
+      return await callLLM([...messages, RETRY_NUDGE], TOOLS);
+    } catch (e2) {
+      if (TOOL_CALL_FAILURE_RE.test(String((e2 && e2.message) || e2))) {
+        throw new Error("The model produced an invalid query twice in a row. Please ask again, perhaps with a narrower question.");
+      }
+      throw e2;
+    }
+  }
+}
+
 export async function ask({ engine, history = [], question, callLLM, onEvent = () => {} }) {
   const messages = [{ role: "system", content: SYSTEM_PROMPT }, ...history, { role: "user", content: question }];
   const steps = [];
   const toolResults = [];
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-    const msg = await callLLM(messages, TOOLS);
+    const msg = await callModelWithRetry(callLLM, messages);
     const calls = msg.tool_calls || [];
     if (!calls.length) {
       const answer = (msg.content || "").trim();

@@ -71,7 +71,7 @@ npm install
 npm test
 ```
 
-Eleven tests cover the SQL guard, the views (including the monthly P&L), document search, number extraction, the verifier (rounded numbers accepted, invented numbers flagged), the full tool loop with a scripted model, and the planted findings of the demo data (TikTok Ads below break-even ROAS, the best seller under its reorder point).
+Twelve tests cover the SQL guard, the views (including the monthly P&L), document search, number extraction, the verifier (rounded numbers accepted, invented numbers flagged), the full tool loop with a scripted model, and the planted findings of the demo data (TikTok Ads below break-even ROAS, the best seller under its reorder point).
 
 ## Honest limits
 

@@ -83,7 +83,7 @@ async function callLLM(messages) {
     const res = await fetch(`${settings.base}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${settings.key}` },
-      body: JSON.stringify({ model: settings.model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.1, max_tokens: 900 }),
+      body: JSON.stringify({ model: settings.model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.1, max_tokens: 1600 }),
     });
     const text = await res.text();
     if (!res.ok) throw new Error(`${settings.provider} returned ${res.status}: ${text.slice(0, 300)}`);

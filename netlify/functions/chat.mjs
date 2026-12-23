@@ -65,7 +65,7 @@ export default async (req) => {
   const quota = await countCall();
   if (!quota.ok) return json({ error: "quota", detail: `The demo reached its daily limit of ${DAILY_LIMIT} model calls. Try again tomorrow or use your own key.` }, 429);
 
-  const payload = { model: MODEL, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.1, max_tokens: 900 };
+  const payload = { model: MODEL, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.1, max_tokens: 1600 };
   let upstream;
   try {
     upstream = await fetch(`${BASE_URL}/chat/completions`, {

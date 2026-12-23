@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import initSqlJs from "sql.js";
-import { createEngine, checkSql, extractNumbers, verifyNumbers, ask, searchIndex, buildIndex, formatToolResult } from "../public/core.js";
+import { createEngine, checkSql, extractNumbers, verifyNumbers, ask, searchIndex, buildIndex, formatToolResult, RETRY_NUDGE } from "../public/core.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dbBytes = new Uint8Array(gunzipSync(readFileSync(path.join(here, "..", "public", "data", "store.sqlite.gz"))));
@@ -115,6 +115,32 @@ test("full loop: tool call, result, answer, verification", async () => {
   assert.equal(out.verification.unverified.length, 0);
   assert.deepEqual(events, ["tool_call", "tool_result", "answer"]);
   assert.equal(out.messages.at(-1).role, "assistant");
+});
+
+test("full loop: a cut-off tool call (provider tool_use_failed) is retried once with a nudge", async () => {
+  let n = 0;
+  const seen = [];
+  const callLLM = async (messages) => {
+    n++;
+    seen.push(messages);
+    if (n === 1) throw new Error('groq returned 400: {"error":{"message":"Failed to parse tool call arguments as JSON","code":"tool_use_failed"}}');
+    if (n === 2) return { content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "run_sql", arguments: JSON.stringify({ sql: "SELECT orders FROM monthly_summary WHERE month = '2026-10'" }) } }] };
+    return { content: "453 orders.", tool_calls: [] };
+  };
+  const out = await ask({ engine, question: "orders?", callLLM });
+  assert.equal(n, 3);
+  assert.equal(seen[1].at(-1), RETRY_NUDGE, "the retry carries the nudge");
+  assert.notEqual(seen[2].at(-1).role, "system", "the nudge does not stay in the conversation");
+  assert.equal(out.answer, "453 orders.");
+  assert.equal(out.verification.unverified.length, 0);
+  // Two failures in a row surface a readable error instead of the provider's JSON.
+  const always = async () => { throw new Error("tool_use_failed"); };
+  await assert.rejects(() => ask({ engine, question: "x", callLLM: always }), /invalid query twice/);
+  // Other errors are not retried.
+  let calls = 0;
+  const other = async () => { calls++; throw new Error("network down"); };
+  await assert.rejects(() => ask({ engine, question: "x", callLLM: other }), /network down/);
+  assert.equal(calls, 1);
 });
 
 test("full loop: an SQL error goes back to the model instead of crashing", async () => {
