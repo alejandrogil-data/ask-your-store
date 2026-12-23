@@ -73,36 +73,59 @@ els.settings.querySelector("form").addEventListener("submit", () => {
 });
 
 // ------------------------------------------------------------------ model calls
+// Free model tiers are limited per minute. A 429 is waited out (the server says how long) and retried
+// twice before giving up, with the countdown shown in the chat bubble.
+let onWait = () => {};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function waitOut(seconds, why) {
+  for (let s = seconds; s > 0; s--) { onWait(`${why} Retrying in ${s} s…`); await sleep(1000); }
+  onWait("Retrying…");
+}
+
 async function callLLM(messages) {
   if (MOCK) {
     if (!mockLLM) mockLLM = (await import("./mock.js")).createMockLLM();
     return mockLLM(messages);
   }
+  for (let attempt = 0; ; attempt++) {
+    const out = await callOnce(messages);
+    if (!out.rateLimited || attempt >= 2) {
+      if (out.rateLimited) throw new Error(out.message);
+      return out.message;
+    }
+    await waitOut(out.retryAfter, "The model provider is busy (free tier limit).");
+  }
+}
+
+async function callOnce(messages) {
   if (settings.provider !== "server") {
     if (!settings.key) throw new Error("No API key saved. Open Settings and paste your key, or switch back to the shared demo key.");
+    const payload = { model: settings.model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.1, max_tokens: 1600 };
+    if (/gpt-oss/i.test(settings.model)) payload.reasoning_effort = "low";
     const res = await fetch(`${settings.base}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${settings.key}` },
-      body: JSON.stringify({ model: settings.model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.1, max_tokens: 1600 }),
+      body: JSON.stringify(payload),
     });
     const text = await res.text();
+    if (res.status === 429) return { rateLimited: true, retryAfter: Math.min(30, Math.max(5, Number(res.headers.get("retry-after")) || 12)), message: `${settings.provider} is rate-limiting your key (429). Wait a minute and ask again.` };
     if (!res.ok) throw new Error(`${settings.provider} returned ${res.status}: ${text.slice(0, 300)}`);
     const data = JSON.parse(text);
     const msg = data.choices?.[0]?.message;
     if (!msg) throw new Error("The provider returned no message.");
-    return msg;
+    return { message: msg };
   }
   const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) });
   const data = await res.json().catch(() => ({ error: "bad_json" }));
   if (!res.ok) {
+    if (data.error === "provider_quota") return { rateLimited: true, retryAfter: Math.min(30, Math.max(5, Number(data.retry_after) || 12)), message: "The model provider is rate-limiting the shared key right now (free tier). Wait a minute and ask again, or use your own key in Settings." };
     const hints = {
       not_configured: "The demo key is not configured on the server yet. You can use your own free key in Settings.",
       quota: "The shared demo key hit its daily limit. Use your own free key in Settings, or come back tomorrow.",
-      provider_quota: "The model provider is rate-limiting the shared key right now. Wait a minute, or use your own key in Settings.",
     };
     throw new Error(hints[data.error] || `Server error (${res.status}): ${data.detail || data.error || "unknown"}`);
   }
-  return data.message;
+  return { message: data.message };
 }
 
 // ------------------------------------------------------------------ rendering helpers
@@ -233,6 +256,7 @@ async function handleQuestion(question) {
   els.suggestions.classList.add("hidden");
   addMsg("user", esc(question));
   const bot = addMsg("bot", "Thinking…", "thinking");
+  onWait = (text) => { bot.textContent = text; };
   const steps = [];
   els.evidence.innerHTML = "";
   els.evidenceSub.textContent = "Working…";
